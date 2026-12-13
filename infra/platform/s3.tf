@@ -1,12 +1,3 @@
-resource "aws_s3_bucket" "cdebite-tfstate-bucket" {
-  bucket = "cdebite-tfstate-bucket"
-
-  tags = {
-    Name        = "cdebite-infra-tfstate-storage"
-    Environment = "/infra/bootstrap"
-  }
-}
-
 resource "aws_s3_bucket" "cdebite-data-lake" {
   bucket = var.cdebite-data-lake
 
@@ -53,3 +44,11 @@ resource "aws_s3_bucket_versioning" "cdebite-data-lake" {
 #   value       = aws_s3_bucket.cdebite-data-lake.id
 
 # }
+
+
+removed {
+  from = aws_s3_bucket.cdebite-tfstate-bucket
+  lifecycle {
+    destroy = false
+  }
+}

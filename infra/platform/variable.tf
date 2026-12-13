@@ -1,5 +1,5 @@
 variable "Environment" {
-  default = "Production"
+  default = "Development"
 
 }
 

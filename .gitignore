@@ -1,0 +1,13 @@
+.env*
+.venv
+.vscode
+/plugins
+.env
+/logs
+*.tfstate*
+*.terraform*
+*.toml*
+/config
+/rough_work
+/test
+/*config*
