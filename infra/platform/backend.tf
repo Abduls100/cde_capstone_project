@@ -3,7 +3,7 @@ terraform {
     bucket       = "cdebite-tfstate-bucket"
     key          = "cdebite/platform/terrform.tfstate"
     region       = "eu-central-1"
-    use_lockfile = false
+    use_lockfile = true
 
   }
 }
