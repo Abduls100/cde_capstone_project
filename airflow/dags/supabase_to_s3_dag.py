@@ -3,7 +3,7 @@ import json
 import logging
 import os
 import tempfile
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pendulum
@@ -61,10 +61,14 @@ def write_parquet(conn, table, path):
 
     query, schema = build_query(conn, table)
     total = 0
+    loaded_at = datetime.now(timezone.utc)
+    time_type = pa.timestamp("us", tz="UTC")
+    schema = schema.append(pa.field("_loaded_at", time_type))
     with conn.cursor(name=f"cur_{table}") as cur, pq.ParquetWriter(path, schema, compression="snappy") as writer:
         cur.execute(query)
         while rows := cur.fetchmany(CHUNK_SIZE):
             arrays = [pa.array(values, type=f.type) for values, f in zip(zip(*rows), schema)]
+            arrays.append(pa.array([loaded_at] * len(rows), type=time_type))
             writer.write_table(pa.Table.from_arrays(arrays, schema=schema))
             total += len(rows)
     return total

@@ -11,3 +11,5 @@
 /rough_work
 /test
 /*config*
+*tfplan*
+*__pycache__*

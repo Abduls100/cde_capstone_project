@@ -2,6 +2,11 @@
 
 resource "aws_iam_user" "pipeline_caller" {
   name = "cde-pipeline-caller"
+
+  # The console stores access key descriptions as user tags; leave them alone
+  lifecycle {
+    ignore_changes = [tags, tags_all]
+  }
 }
 
 data "aws_iam_policy_document" "pipeline_trust" {
@@ -20,11 +25,36 @@ resource "aws_iam_role" "pipeline" {
   assume_role_policy = data.aws_iam_policy_document.pipeline_trust.json
 }
 
+data "aws_caller_identity" "current" {}
+
 data "aws_iam_policy_document" "pipeline" {
   statement {
     sid       = "WriteRawData"
     actions   = ["s3:PutObject"]
-    resources = ["${aws_s3_bucket.cdebite-data-lake.arn}/raw/supabase/*"]
+    resources = [
+      "${aws_s3_bucket.cdebite-data-lake.arn}/raw/supabase/*",
+      "${aws_s3_bucket.cdebite-data-lake.arn}/raw/s3/*",
+      "${aws_s3_bucket.cdebite-data-lake.arn}/raw/google_sheets/*",
+    ]
+  }
+
+  # The parameter is created outside Terraform so the key never enters state
+  statement {
+    sid       = "ReadGoogleKey"
+    actions   = ["ssm:GetParameter"]
+    resources = ["arn:aws:ssm:eu-central-1:${data.aws_caller_identity.current.account_id}:parameter/cdebite/google/service_account"]
+  }
+
+  statement {
+    sid       = "ListRawS3" # needed to skip files already copied
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.cdebite-data-lake.arn]
+
+    condition {
+      test     = "StringLike"
+      variable = "s3:prefix"
+      values   = ["raw/s3/*"]
+    }
   }
 
   statement {
