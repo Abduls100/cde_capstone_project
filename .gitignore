@@ -12,4 +12,9 @@
 /test
 /*config*
 *tfplan*
-*__pycache__*
+*__pycache__**.tfvars
+*.tfvars
+*.ruff*
+/tests*
+pyproject.toml
+pytest.ini
