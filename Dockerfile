@@ -28,5 +28,7 @@ RUN pip install --no-cache-dir \
 
 # Copy your code
 COPY --chown=airflow:root airflow/dags /opt/airflow/dags
+COPY --chown=airflow:root airflow/utilities /opt/airflow/utilities
+ENV PYTHONPATH=/opt/airflow
 
 EXPOSE 8080
