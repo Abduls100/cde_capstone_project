@@ -21,3 +21,10 @@ def get_secret(conn_id, name):
     ssm = AwsBaseHook(aws_conn_id=conn_id, client_type="ssm").get_conn()
     response = ssm.get_parameter(Name=name, WithDecryption=True)
     return json.loads(response["Parameter"]["Value"])
+
+
+def redshift_data_client(conn_id, region):
+    from airflow.providers.amazon.aws.hooks.base_aws import AwsBaseHook
+
+    hook = AwsBaseHook(aws_conn_id=conn_id, client_type="redshift-data", region_name=region)
+    return hook.get_conn()
