@@ -1,5 +1,5 @@
-# Redshift Serverless warehouse, sized and capped for a small capstone
-
+# Redshift Serverless warehouse
+   
 locals {
   warehouse_region = "eu-central-1" # same region as the data lake
 }
@@ -118,7 +118,7 @@ resource "aws_redshiftserverless_usage_limit" "daily" {
   resource_arn  = aws_redshiftserverless_workgroup.this.arn
   usage_type    = "serverless-compute"
   period        = "daily"
-  amount        = 8
+  amount        = 4
   breach_action = "deactivate"
 }
 
