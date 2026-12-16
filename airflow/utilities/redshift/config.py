@@ -1,0 +1,44 @@
+"""Settings for loading the data lake into Redshift raw. Light: imported at parse time."""
+
+import os
+
+SCHEMA = "raw"
+SQL_SCHEMA = f'"{SCHEMA}"'  # RAW is a reserved word in Redshift: always quote
+LOG_TABLE = "_load_log"
+
+SUPABASE_TABLES = ("users", "restaurants", "orders", "order_items", "payments", "couriers")
+# The raw table is named after the spreadsheet folder under raw/google_sheets/
+# raw table name -> folder under raw/google_sheets/ (only where they differ)
+SHEET_FOLDERS = {"restaurant_commission_contracts": "restuarant_commission_contracts"}  # sic: typo in the source sheet title
+SHEET_TABLES = (
+    "marketing_campaigns_promos",
+    "support_refunds_disputes",
+    "courier_shifts_incentives",
+    "restaurant_commission_contracts",
+)
+TELEMETRY_TABLES = ("app_events", "driver_gps_pings")
+
+
+def table_specs():
+    """mode=snapshot: reload the latest full copy. mode=files: append files not loaded yet."""
+    specs = [
+        {"table": t, "prefix": f"raw/supabase/{t}/", "mode": "snapshot"} for t in SUPABASE_TABLES
+    ]
+    specs += [
+        {"table": t, "prefix": f"raw/google_sheets/{SHEET_FOLDERS.get(t, t)}/", "mode": "snapshot"} for t in SHEET_TABLES
+    ]
+    specs += [
+        {"table": t, "prefix": f"raw/s3/cdebite/{t}/", "mode": "files"} for t in TELEMETRY_TABLES
+    ]
+    return specs
+
+
+def settings():
+    return {
+        "bucket": os.environ["S3_BUCKET_NAME"],
+        "region": os.getenv("REDSHIFT_REGION", "eu-central-1"),
+        "workgroup": os.getenv("REDSHIFT_WORKGROUP", "cdebite-wg"),
+        "database": os.getenv("REDSHIFT_DATABASE", "cdebite"),
+        "secret_arn": os.environ["REDSHIFT_SECRET_ARN"],
+        "copy_role_arn": os.environ["REDSHIFT_COPY_ROLE_ARN"],
+    }
