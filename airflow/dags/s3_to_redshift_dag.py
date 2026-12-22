@@ -1,4 +1,4 @@
-"""Load the data lake raw layer into the Redshift raw schema (input for dbt)."""
+"""Load the lake into Redshift raw, then run the dbt models and tests on it."""
 
 from datetime import timedelta
 
@@ -14,8 +14,7 @@ from utilities.redshift import config
     start_date=pendulum.datetime(2026, 12, 1, tz="UTC"),
     catchup=False,
     max_active_runs=1,
-    default_args={"retries": 4, "retry_delay": timedelta(minutes=2),
-              "retry_exponential_backoff": True, "max_retry_delay": timedelta(minutes=15)},
+    default_args={"retries": 2, "retry_delay": timedelta(minutes=3)},
     tags=["cde-capstone"],
 )
 def s3_to_redshift_raw():
@@ -33,7 +32,14 @@ def s3_to_redshift_raw():
         s3, api, bucket, role_arn = loader.connect()
         return loader.load_table(spec, s3, api, bucket, role_arn)
 
-    prepare() >> load_table.expand(spec=config.table_specs())
+    @task(retries=1, execution_timeout=timedelta(minutes=20))
+    def dbt_build():
+        """Runs only after every table loaded; a failed dbt test fails the task."""
+        from utilities.dbt import runner
+
+        runner.run_build()
+
+    prepare() >> load_table.expand(spec=config.table_specs()) >> dbt_build()
 
 
 s3_to_redshift_raw()

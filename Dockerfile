@@ -25,7 +25,9 @@ RUN pip install --no-cache-dir \
     gspread==6.2.1 \
     oauth2client==4.1.3
 
-
+RUN python -m venv /home/airflow/dbt-venv \
+ && /home/airflow/dbt-venv/bin/pip install --no-cache-dir "dbt-core==1.12.8" "dbt-redshift==1.11.2"
+ENV DBT_BIN=/home/airflow/dbt-venv/bin/dbt
 # Copy your code
 COPY --chown=airflow:root airflow/dags /opt/airflow/dags
 COPY --chown=airflow:root airflow/utilities /opt/airflow/utilities
