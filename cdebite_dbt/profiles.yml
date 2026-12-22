@@ -1,0 +1,23 @@
+cdebite:
+  target: "{{ env_var('DBT_TARGET', 'redshift') }}"
+  outputs:
+    redshift:
+      type: redshift
+      host: "{{ env_var('REDSHIFT_HOST') }}"
+      user: "{{ env_var('REDSHIFT_USER', 'cdebite_admin') }}"
+      password: "{{ env_var('REDSHIFT_PASSWORD') }}"
+      port: 5439
+      dbname: cdebite
+      schema: analytics
+      sslmode: require
+      threads: 4
+      connect_timeout: 30
+    ci:
+      type: postgres
+      host: "{{ env_var('CI_PG_HOST', '127.0.0.1') }}"
+      user: "{{ env_var('CI_PG_USER', 'postgres') }}"
+      password: "{{ env_var('CI_PG_PASSWORD', '') }}"
+      port: "{{ env_var('CI_PG_PORT', '5432') | as_number }}"
+      dbname: "{{ env_var('CI_PG_DB', 'ci') }}"
+      schema: analytics
+      threads: 2

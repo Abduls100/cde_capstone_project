@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: dim_users
+    columns:
+      - {name: user_id, data_tests: [unique, not_null]}
+  - name: dim_restaurants
+    columns:
+      - {name: restaurant_id, data_tests: [unique, not_null]}
+  - name: dim_couriers
+    columns:
+      - {name: courier_id, data_tests: [unique, not_null]}
+  - name: fct_orders
+    columns:
+      - {name: order_id, data_tests: [unique, not_null]}
+      - name: user_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_users'), field: user_id}
+              config: {severity: warn}
+      - name: restaurant_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_restaurants'), field: restaurant_id}
+              config: {severity: warn}
+      - name: courier_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_couriers'), field: courier_id}
+              config: {severity: warn}
+  - name: mart_delivery_performance

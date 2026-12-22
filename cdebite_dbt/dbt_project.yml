@@ -1,0 +1,33 @@
+name: cdebite
+version: "1.0.0"
+config-version: 2
+profile: cdebite
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+vars:
+  delivery_sla_minutes: 45
+  expected_transit_minutes: 20
+  prep_delay_threshold_minutes: 10
+  peak_hours: [12, 13, 19, 20, 21]
+  delivered_status: delivered
+  cancelled_status: cancelled
+  # ASSUMPTION - verify with: select distinct payment_status from raw.payments
+  successful_payment_statuses: [success, succeeded, paid, completed, captured]
+  approved_refund_statuses: [approved]
+
+models:
+  cdebite:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
