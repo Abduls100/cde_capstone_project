@@ -80,6 +80,9 @@ x-airflow-common:
     AIRFLOW__LOGGING__REMOTE_BASE_LOG_FOLDER: s3://${S3_BUCKET_NAME}/airflow/logs
     AIRFLOW__LOGGING__REMOTE_LOG_CONN_ID: aws_dest
     GOOGLE_SHEET_IDS: ${GOOGLE_SHEET_IDS}
+    REDSHIFT_HOST: ${REDSHIFT_HOST}
+    REDSHIFT_SECRET_ARN: ${REDSHIFT_SECRET_ARN}
+    REDSHIFT_COPY_ROLE_ARN: ${REDSHIFT_COPY_ROLE_ARN}
     # for other purpose (development, test and especially production usage) build/extend Airflow image.
     _PIP_ADDITIONAL_REQUIREMENTS: ${_PIP_ADDITIONAL_REQUIREMENTS:-}
     # The following line can be used to set a custom config file, stored in the local config folder
@@ -90,6 +93,7 @@ x-airflow-common:
     - ${AIRFLOW_PROJ_DIR:-.}/logs:/opt/airflow/logs
     - ${AIRFLOW_PROJ_DIR:-.}/config:/opt/airflow/config
     - ${AIRFLOW_PROJ_DIR:-.}/plugins:/opt/airflow/plugins
+    - ${AIRFLOW_PROJ_DIR:-.}/cdebite_dbt:/opt/airflow/cdebite_dbt
   user: "${AIRFLOW_UID:-50000}:0"
   depends_on:
     &airflow-common-depends-on

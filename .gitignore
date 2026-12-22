@@ -3,24 +3,39 @@
 .vscode
 /plugins
 .env
-*/logs*
-*.tfstate*
-*.terraform*
-*.toml*
-/config
-/test
-/*config*
-*tfplan*
-*/airflow/dags/__pycache__*
-*/airflow/utilities/__pycache__*
-*.tfvars
-*.ruff*
-/tests*
+/*logs*
+
+# Python runtime
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+cde_caps_project/
+/tests
 pyproject.toml
 pytest.ini
-*dbt.log*
-/*logs*
-.venv/
-target/
-dbt_packages/
-ci/
+
+# Airflow runtime
+logs/
+airflow.db
+*.pid
+/*config*
+
+# dbt runtime
+cdebite_dbt/target/
+cdebite_dbt/dbt_packages/
+cdebite_dbt/logs/
+cdebite_dbt/.venv/
+
+# Terraform runtime
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+*.tfvars
+*.toml*
+
+# Secrets (keep these here)
+.env
+*.json.key
