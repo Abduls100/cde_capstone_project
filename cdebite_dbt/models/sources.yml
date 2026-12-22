@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Landing zone loaded from the S3 data lake by COPY (see Airflow raw_load DAG).
+    tables:
+      - name: users
+      - name: restaurants
+      - name: couriers
+      - name: orders
+      - name: order_items
+      - name: payments
+      - name: app_events
+      - name: driver_gps_pings
+      - name: marketing_campaigns_promos
+      - name: support_refunds_disputes
+      - name: courier_shifts_incentives
+      - name: restaurant_commission_contracts
