@@ -1,0 +1,9 @@
+.env
+.git
+.venv
+**/__pycache__
+infra
+logs
+**/*.tfstate*
+**/*.tfvars
+**/target
