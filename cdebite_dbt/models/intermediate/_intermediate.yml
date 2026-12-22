@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: int_payments_deduped
+    columns:
+      - {name: order_id, data_tests: [unique, not_null]}
+  - name: int_order_timings
+    columns:
+      - {name: order_id, data_tests: [unique, not_null]}
+  - name: int_courier_shift_costs
+    columns:
+      - {name: order_id, data_tests: [unique, not_null]}
+  - name: int_order_contract
+    columns:
+      - {name: order_id, data_tests: [unique, not_null]}
