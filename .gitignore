@@ -14,7 +14,7 @@ __pycache__/
 cde_caps_project/
 /tests
 pyproject.toml
-pytest.ini
+
 
 # Airflow runtime
 logs/

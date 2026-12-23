@@ -52,4 +52,5 @@ def notify_failure(context):
     except Exception:
         log.warning("Email alert failed", exc_info=True)
 
+
 """Failure alerts. Always logged; also emailed when SMTP is configured. Never raises."""
