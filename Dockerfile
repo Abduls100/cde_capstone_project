@@ -31,6 +31,7 @@ ENV DBT_BIN=/home/airflow/dbt-venv/bin/dbt
 # Copy your code
 COPY --chown=airflow:root airflow/dags /opt/airflow/dags
 COPY --chown=airflow:root airflow/utilities /opt/airflow/utilities
+COPY --chown=airflow:root cdebite_dbt /opt/airflow/cdebite_dbt
 ENV PYTHONPATH=/opt/airflow
 
 EXPOSE 8080

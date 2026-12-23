@@ -9,7 +9,9 @@ LOG_TABLE = "_load_log"
 SUPABASE_TABLES = ("users", "restaurants", "orders", "order_items", "payments", "couriers")
 # The raw table is named after the spreadsheet folder under raw/google_sheets/
 # raw table name -> folder under raw/google_sheets/ (only where they differ)
-SHEET_FOLDERS = {"restaurant_commission_contracts": "restuarant_commission_contracts"}  # sic: typo in the source sheet title
+# SHEET_FOLDERS = {"restaurant_commission_contracts": "restuarant_commission_contracts"}
+# sic: the source sheet title has a typo ("restuarant")
+SHEET_FOLDERS = {"restaurant_commission_contracts": "restuarant_commission_contracts"}
 SHEET_TABLES = (
     "marketing_campaigns_promos",
     "support_refunds_disputes",
@@ -25,7 +27,8 @@ def table_specs():
         {"table": t, "prefix": f"raw/supabase/{t}/", "mode": "snapshot"} for t in SUPABASE_TABLES
     ]
     specs += [
-        {"table": t, "prefix": f"raw/google_sheets/{SHEET_FOLDERS.get(t, t)}/", "mode": "snapshot"} for t in SHEET_TABLES
+        {"table": t, "prefix": f"raw/google_sheets/{SHEET_FOLDERS.get(t, t)}/", "mode": "snapshot"}
+        for t in SHEET_TABLES
     ]
     specs += [
         {"table": t, "prefix": f"raw/s3/cdebite/{t}/", "mode": "files"} for t in TELEMETRY_TABLES

@@ -1,0 +1,14 @@
+.env
+.git
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+infra
+logs
+**/logs
+**/*.tfstate*
+**/*.tfvars
+**/target
+**/dbt_packages
+cde_caps_project

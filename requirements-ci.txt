@@ -1,0 +1,9 @@
+ruff
+pytest
+pyarrow
+boto3
+moto[s3]
+gspread
+oauth2client
+pendulum
+psycopg[binary]

@@ -12,9 +12,8 @@ __pycache__/
 .ruff_cache/
 .venv/
 cde_caps_project/
-/tests
 pyproject.toml
-pytest.ini
+
 
 # Airflow runtime
 logs/
@@ -34,7 +33,7 @@ cdebite_dbt/.venv/
 *.tfstate.*
 tfplan
 *.tfvars
-*.toml*
+pyproject.toml
 
 # Secrets (keep these here)
 .env
