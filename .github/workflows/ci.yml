@@ -31,7 +31,7 @@ jobs:
       CI_PG_HOST: 127.0.0.1
       CI_PG_PASSWORD: ci
       DBT_TARGET: ci
-      DBT_PROFILES_DIR: cdebite_dbt
+      DBT_PROFILES_DIR: ${{ github.workspace }}/cdebite_dbt
       PGPASSWORD: ci
     steps:
       - uses: actions/checkout@v4

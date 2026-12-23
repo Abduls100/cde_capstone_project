@@ -12,7 +12,6 @@ __pycache__/
 .ruff_cache/
 .venv/
 cde_caps_project/
-/tests
 pyproject.toml
 
 
