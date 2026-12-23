@@ -1,0 +1,7 @@
+line-length = 100
+src = ["airflow", "tests"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+# The DAGs run on the image's Python; do not require newer typing syntax
+ignore = ["UP017"]
