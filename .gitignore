@@ -34,7 +34,7 @@ cdebite_dbt/.venv/
 *.tfstate.*
 tfplan
 *.tfvars
-*.toml*
+pyproject.toml
 
 # Secrets (keep these here)
 .env
