@@ -2,8 +2,8 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from airflow.utilities.google_sheets import config, ingestion
-from airflow.utilities.s3.ingestion import add_metadata
+from utilities.google_sheets import config, ingestion
+from utilities.s3.ingestion import add_metadata
 
 
 def test_slug():
