@@ -170,13 +170,17 @@ def list_objects(s3, bucket, prefix):
     return [obj for page in pages for obj in page.get("Contents", [])]
 
 
+CREATE_SCHEMA_SQL = f"create schema if not exists {config.SQL_SCHEMA}"
+CREATE_LOAD_LOG_SQL = (
+    f"create table if not exists {config.SQL_SCHEMA}.{config.LOG_TABLE} ("
+    "table_name varchar(128), s3_key varchar(1024), etag varchar(64), "
+    "loaded_at timestamp default getdate())"
+)
+
+
 def prepare(api):
-    api.execute(f"create schema if not exists {config.SQL_SCHEMA}")
-    api.execute(
-        f"create table if not exists {config.SQL_SCHEMA}.{config.LOG_TABLE} ("
-        "table_name varchar(128), s3_key varchar(1024), etag varchar(64), "
-        "loaded_at timestamp default getdate())"
-    )
+    api.execute(CREATE_SCHEMA_SQL)
+    api.execute(CREATE_LOAD_LOG_SQL)
 
 
 def ensure_table(api, table, schema):
@@ -266,3 +270,9 @@ def connect():
     client = aws.redshift_data_client(aws.DEST_CONN_ID, cfg["region"])
     api = DataApi(client, cfg["workgroup"], cfg["database"], cfg["secret_arn"])
     return s3, api, cfg["bucket"], cfg["copy_role_arn"]
+
+
+def run_load(spec):
+    """Entry point for the Airflow task: load one raw table described by spec."""
+    s3, api, bucket, role_arn = connect()
+    return load_table(spec, s3, api, bucket, role_arn)

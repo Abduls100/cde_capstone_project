@@ -1,4 +1,4 @@
-"""Full snapshot export of the Supabase tables to Parquet on S3."""
+"""Full export of a Supabase table to Parquet on S3 (one Airflow task per table)."""
 
 import logging
 import os
@@ -92,11 +92,18 @@ def connect():
     )
 
 
-def export_tables(run_date):
-    """Export every table from one consistent, read-only snapshot."""
+def s3_key(table, run_date):
+    """One folder per run date, so a rerun on the same day overwrites its own file."""
+    return f"{config.DEST_ROOT}/{table}/dt={run_date}/{table}.parquet"
+
+
+def export_table(table, run_date):
+    """Export one table, read in a single read-only snapshot, to S3. Return the row count."""
+    if table not in config.TABLES:
+        raise ValueError(f"Unknown table {table!r}")
     bucket = os.environ["S3_BUCKET_NAME"]
     s3 = aws.s3_client(aws.DEST_CONN_ID)
-    failed = []
+    key = s3_key(table, run_date)
 
     with connect() as conn:
         conn.read_only = True
@@ -104,18 +111,9 @@ def export_tables(run_date):
         with conn.transaction(), tempfile.TemporaryDirectory() as workdir:
             conn.execute("SET LOCAL timezone = 'UTC'")
             conn.execute("SET LOCAL statement_timeout = 0")
-            for table in config.TABLES:
-                try:
-                    path = Path(workdir) / f"{table}.parquet"
-                    with conn.transaction():  # savepoint per table
-                        rows = write_parquet(conn, table, path)
-                    key = f"{config.DEST_ROOT}/{table}/dt={run_date}/{table}.parquet"
-                    s3.upload_file(str(path), bucket, key)
-                    path.unlink()
-                    log.info("%s: %d rows -> s3://%s/%s", table, rows, bucket, key)
-                except Exception:
-                    log.exception("%s: export failed", table)
-                    failed.append(table)
+            path = Path(workdir) / f"{table}.parquet"
+            rows = write_parquet(conn, table, path)
+            s3.upload_file(str(path), bucket, key)
 
-    if failed:
-        raise RuntimeError(f"Failed tables: {', '.join(failed)}")
+    log.info("%s: %d rows -> s3://%s/%s", table, rows, bucket, key)
+    return rows

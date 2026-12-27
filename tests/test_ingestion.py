@@ -35,3 +35,13 @@ def test_add_metadata_keeps_data(tmp_path):
     result = pq.read_table(target)
     assert result.select(["id", "props"]).equals(original)
     assert result["_source_key"].to_pylist() == ["k", "k"]
+
+
+def test_supabase_key_has_one_folder_per_run_date():
+    from utilities.supabase import ingestion as supabase
+
+    assert supabase.s3_key("orders", "2026-12-27") == (
+        "raw/supabase/orders/dt=2026-12-27/orders.parquet"
+    )
+    with pytest.raises(ValueError):
+        supabase.export_table("not_a_table", "2026-12-27")
