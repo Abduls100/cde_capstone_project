@@ -16,6 +16,23 @@ jobs:
       - run: ruff format --check .
       - run: pytest -q
 
+  dag-integrity:
+    runs-on: ubuntu-latest
+    env:
+      AIRFLOW_VERSION: "3.3.2"
+      PYTHON_VERSION: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install the Airflow version of the Docker image, with its pinned dependencies
+        run: |
+          pip install "apache-airflow[amazon]==${AIRFLOW_VERSION}" -r requirements-ci.txt \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
+      - name: Every DAG imports and is wired as intended (plus all unit tests under real Airflow)
+        run: pytest -q
+
   dbt-ci:
     runs-on: ubuntu-latest
     services:
