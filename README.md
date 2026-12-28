@@ -10,8 +10,7 @@ CDEBite's data sits in a Postgres database, an S3 bucket of telemetry files and 
 
 ## Architecture
 
-[CDEBite architecture](docs/architecture.png)
-
+![CDEBite architecture](img/architecture.png)
 
 | Layer | Tool |
 |---|---|
