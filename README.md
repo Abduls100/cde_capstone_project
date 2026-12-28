@@ -10,18 +10,8 @@ CDEBite's data sits in a Postgres database, an S3 bucket of telemetry files and 
 
 ## Architecture
 
-> **Architecture figure: placeholder**
+[CDEBite architecture](docs/architecture.png)
 
-<!-- Save the figure as docs/architecture.png, then uncomment the next line and delete the placeholder above.
-![CDEBite architecture](docs/architecture.png)
--->
-
-```text
-Supabase (Postgres) ─┐
-Source S3 telemetry ─┼─► S3 data lake ─► Redshift "raw" ─► dbt: staging ─► intermediate ─► marts
-Google Sheets ───────┘    (Parquet)        (COPY)
-        orchestrated by Airflow · provisioned by Terraform · checked and shipped by GitHub Actions
-```
 
 | Layer | Tool |
 |---|---|
@@ -33,18 +23,6 @@ Google Sheets ───────┘    (Parquet)        (COPY)
 | Secrets | SSM Parameter Store, Secrets Manager |
 | CI/CD | GitHub Actions, GitHub Container Registry |
 
-### Where to find each capability
-
-| Capability | Location |
-|---|---|
-| Ingestion (database, object storage, spreadsheets) | `airflow/dags/`, `airflow/utilities/` |
-| Warehouse loading | `airflow/utilities/redshift/` |
-| Modelling and data tests | `cdebite_dbt/` |
-| Orchestration, retries, failure alerts | `airflow/dags/`, `airflow/utilities/alerts.py`, `airflow/utilities/assets.py` |
-| Infrastructure as code | `infra/platform/` |
-| Unit tests, linting | `tests/`, `ruff.toml` |
-| CI and CD | `.github/workflows/` |
-| Container image | `Dockerfile` |
 
 ---
 
@@ -226,7 +204,7 @@ terraform -chdir=infra/platform output
 
 Then create an access key for the IAM user `cde-pipeline-caller` in the AWS console.
 
-Cost guards: a daily limit of 4 RPU-hours (about one active hour at 4 RPU, after which queries stop) and a USD 20 monthly budget alert.
+Cost guards: a daily limit of 8 RPU-hours (about one active hour at 8 RPU, after which queries stop) and a USD 20 monthly budget alert.
 
 ### 5. Create `.env` in the repository root
 
@@ -336,7 +314,7 @@ cd cdebite_dbt && source ./dbt_env.sh && dbt build
 
 ## Known limitations
 
-As of 22 Dec 2026; fixes are planned for a later stage.
+As of 27 Dec 2026; fixes are planned for a later stage.
 
 - **Margin is overstated for most orders.** Only 1,535 of 12,402 delivered orders (12.4%) matched a courier shift, so the rest carry no courier cost. Cause not yet diagnosed.
 - **1,357 spreadsheet rows fail to parse** (1,104 courier shifts, 253 refunds). The test warns and does not block.

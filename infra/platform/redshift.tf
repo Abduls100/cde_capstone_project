@@ -118,7 +118,7 @@ resource "aws_redshiftserverless_usage_limit" "daily" {
   resource_arn  = aws_redshiftserverless_workgroup.this.arn
   usage_type    = "serverless-compute"
   period        = "daily"
-  amount        = 12
+  amount        = 8
   breach_action = "deactivate"
 }
 
