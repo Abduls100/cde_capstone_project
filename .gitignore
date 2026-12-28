@@ -38,3 +38,6 @@ pyproject.toml
 # Secrets (keep these here)
 .env
 *.json.key
+__pycache__/
+*.py[cod]
+*Zone.Identifier
